@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/raw/features_30m.tif
+data/listings_backup_*.csv
+.DS_Store
+# NEVER commit raw listing data (ilan no, URL): see README "Data policy"
+regression_dataset.csv
+value_points.csv
+value_points.xlsx
+.venv/
+.streamlit/secrets.toml
+data_private/
+*.zip
