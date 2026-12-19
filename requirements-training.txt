@@ -1,0 +1,5 @@
+-r requirements.txt
+xgboost==3.4.1
+shap==0.54.1
+libpysal==4.15.1
+esda==2.10.0

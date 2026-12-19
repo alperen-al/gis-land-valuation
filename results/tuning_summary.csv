@@ -1,0 +1,4 @@
+Model,n_settings_tried,best_RMSE_log,worst_RMSE_log,best_params
+Random Forest,20,0.719,0.7759,"{""n_estimators"": 200, ""min_samples_leaf"": 1, ""max_features"": 0.5, ""max_depth"": null}"
+XGBoost,20,0.6852,0.7748,"{""subsample"": 0.6, ""reg_lambda"": 10, ""n_estimators"": 200, ""min_child_weight"": 1, ""max_depth"": 2, ""learning_rate"": 0.05, ""colsample_bytree"": 0.5}"
+LightGBM,20,0.6877,0.8089,"{""subsample"": 0.6, ""reg_lambda"": 10, ""num_leaves"": 4, ""n_estimators"": 200, ""min_child_samples"": 10, ""learning_rate"": 0.05, ""colsample_bytree"": 0.5}"
