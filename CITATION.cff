@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab."
+title: "A GIS and ML-Based Land Parcel Valuation System for Decision Support"
+type: software
+license: MIT
+date-released: 2026-12-20
+authors:
+  - family-names: Korkut
+    given-names: Alperen
+    affiliation: Karabük University
+  - family-names: Cantürk
+    given-names: Muhittin
+    affiliation: Karabük University
+  - family-names: Özturhan
+    given-names: Serra
+    affiliation: Karabük University
+keywords:
+  - GIS
+  - land valuation
+  - machine learning
+  - Streamlit

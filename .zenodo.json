@@ -1,0 +1,16 @@
+{
+  "title": "A GIS and ML-Based Land Parcel Valuation System for Decision Support",
+  "upload_type": "software",
+  "description": "GIS and machine-learning land parcel valuation system for Yunusemre, Manisa (Türkiye): 305 manually collected land listings, remote-sensing (Google Earth Engine) and OpenStreetMap accessibility features, Random Forest / XGBoost / LightGBM with spatial block cross-validation and SHAP, a 30 m land value / price index map and a Streamlit web GIS decision support system. CME434 Geographic Information Systems, Karabük University. Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab.",
+  "creators": [
+    {"name": "Korkut, Alperen", "affiliation": "Karabük University"},
+    {"name": "Cantürk, Muhittin", "affiliation": "Karabük University"},
+    {"name": "Özturhan, Serra", "affiliation": "Karabük University"}
+  ],
+  "contributors": [
+    {"name": "Abujayyab, Sohaib K. M.", "affiliation": "Karabük University", "type": "Supervisor"}
+  ],
+  "keywords": ["GIS", "land valuation", "machine learning", "LightGBM", "spatial cross-validation", "Streamlit", "Manisa"],
+  "license": "MIT",
+  "notes": "Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab. Course: CME434 Geographic Information Systems, Karabük University."
+}
