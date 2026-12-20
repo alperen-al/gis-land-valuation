@@ -4,63 +4,54 @@
 
 ## 🚧 PROJE DURUMU — GEÇİCİ BÖLÜM (teslimden önce silinecek)
 
-*Son güncelleme: 20.12.2026 · Teslim tarihi: **20.12.2026***
+*Son güncelleme: 20.12.2026 sabah · Teslim: **bugün, 20.12.2026** (hocanın OneDrive dosya isteme linki)*
 
-**Kısaca:** Analiz, model, harita ve web uygulaması **tamamlandı ve test edildi** (9 sayfanın hepsi ve tüm butonlar otomatik
-testten geçti). Şartnamenin istediği tüm veri dosyaları ve Sentinel-2 şekli hazır. **Kalan işler GitHub, commit geçmişi, Streamlit
-Cloud'da yayına alma, Zenodo DOI ve rapor**; bunları grup üyelerinin kendi hesaplarıyla yapması gerekiyor (aşağıdaki liste).
+### 📍 Nerede kaldık?
+Analiz, model, haritalar, web uygulaması ve rapor **bitti**. Uygulama internette çalışıyor:
+**https://parselpusula-manisa.streamlit.app**. Geriye yalnızca **ekip commit'leri → Zenodo DOI → son düzeltmeler → zip ile
+teslim** kaldı.
 
-### 👤 Kişi 1 — Serra Özturhan: ilk geliştirme
-- Proje yapısını ve kodun ilk sürümünü yazdı: `app.py`, `core.py`, `config.py`, `train_models.py`, `build_backend.py`,
-  `init_models.py`, `make_value_map.py`
-- Google Earth Engine betikleri (`gee/01`, `gee/02`): 8 uzaktan algılama özelliği + 30 m GeoTIFF dışa aktarımı
-- OSM indirme betiği ve OSM katmanları (`data/raw/osm_layers.gpkg`), çevrimdışı özellik yığını `data/features_stack.tif`
-- `data/listings.csv`, `data/regression_dataset_public.csv`, Moran's I + LISA, RF/XGBoost/LightGBM + mekânsal CV + SHAP
-- 30 m değer ve fiyat indeksi haritaları, Streamlit uygulamasının 9 sayfalık ilk sürümü, `data_dictionary.md`, README taslağı
+### ✅ Neler yapıldı?
 
-### 👤 Kişi 2 — Alperen Korkut: veri kontrolü, eksiklerin tamamlanması, test
-- Şartname PDF'ini adım adım projeyle karşılaştırdı, eksik listesini çıkardı
-- **Veri:** `value_points.csv` kontrol edildi (305 ilan, birim fiyatlar doğru); kodlama hatası düzeltildi (57 hücrede "ğ/ı" → "?"
-  olmuştu); Türkçe sayı biçimi dönüştürüldü; `value_points.geojson/.gpkg/.shp` ve `regression_dataset.csv` üretildi
-  (herkese açık sürüm `data/`, URL/İlan No'lu tam sürüm `../data_private/`)
-- **GEE:** `cme434-gis` Google Cloud projesi açıldı (ücretsiz, akademik); asset gerektirmeyen `gee/00_study_area_sentinel2.js`
-  yazıldı ve çalıştırıldı → `results/sentinel2_study_area.png` (**görüntü tarihi 2026-10-05**, şekil üzerinde yazılı)
-- **Model:** tüm analiz baştan çalıştırılıp tekrar üretilebilirliği doğrulandı; 3 modelin hepsi için hiper-parametre tabloları
-  (`results/tuning_summary.csv`); Moran testine sabit seed; paket sürümleri `requirements*.txt` içinde sabitlendi
-- **Uygulama düzeltmeleri / eklemeleri:**
-  - Senaryo sayfasına **imar/emsal değişikliği senaryosu** (yarıçap içinde ör. Tarla → Konut) ve seçili noktada önce/sonra değer
-  - Yükleme: Türk Excel CSV desteği (`;`, `38,70`, `2.500.000`), **özellik verisi şablonu** ve aralık kontrolü
-  - Yeniden eğitim sonrası **önce/sonra doğruluk + medyan değer + güncellenmiş indeks haritası** aynı sayfada
-  - İndir: GeoJSON ve model sürüm dosyası; Hakkında: ayar tablosu, SHAP beeswarm, Sentinel-2 şekli
-  - Kullanımdan kalkan Streamlit parametresi düzeltildi
-- Grup bilgileri (`config.py`, README), `LICENSE` (MIT), `.zenodo.json`, `CITATION.cff`, `data_dictionary.md` güncellemesi
-
-### 📋 Şartnameye göre durum
-
-| Adım (puan) | Durum | Not |
+| Şartname adımı (puan) | Durum | Not |
 |---|---|---|
-| 1. Çalışma alanı + ilanlar (10) | ✅ | 305 ilan; Sentinel-2 RGB şekli tarihli (2026-10-05). Raporda **toplama tarihleri** yazılmalı |
-| 2. Koordinat + ilan detayları (10) | ✅ | value_points CSV/GeoJSON/SHP; tüm ilan alanları + `unit_tl_m2` |
-| 3. Özellikler (10) | ✅ | 15 GIS/uzaktan algılama + ilan özellikleri; kaynak/tarih/çözünürlük `data_dictionary.md`'de. Emsal/Gabari çoğunlukla boş → raporda açıklanacak |
-| 4. Mekânsal veri seti (10) | ✅ | value_points.gpkg/.shp, regression_dataset.csv, data dictionary, Moran's I + LISA |
-| 5. Modeller (15) | ✅ | 3 model, 3'ü için ayar, iç içe mekânsal blok CV (R², RMSE TL/m²), SHAP, karşılaştırma tablosu |
-| 6. Değer haritası (5) | ✅ | 30 m ızgara GeoTIFF + PNG |
-| 7. Web uygulaması (20) | ✅ | Tüm maddeler var ve test edildi; isimler + danışman + uyarı her sayfada |
-| 8. GitHub + Zenodo + host (20) | ❌ | Aşağıdaki 1–4. adımlar |
-| Rapor | ❌ | Aşağıdaki 5. adım |
+| 1. Çalışma alanı + ilanlar (10) | ✅ | 305 ilan, **18–19 Aralık 2026**'da elle toplandı; Sentinel-2 RGB şekli tarihli (2026-10-05) |
+| 2. Koordinat + ilan detayları (10) | ✅ | `value_points` CSV / GeoJSON / GPKG / SHP; `unit_tl_m2 = Fiyat / m²` |
+| 3. Özellikler (10) | ✅ | 15 uydu + OSM özelliği; kaynak/tarih/çözünürlük `data_dictionary.md`'de |
+| 4. Mekânsal veri seti (10) | ✅ | `regression_dataset.csv`, data dictionary, Moran's I + LISA |
+| 5. Modeller (15) | ✅ | RF / XGBoost / LightGBM, ayar, iç içe mekânsal blok CV, SHAP, karşılaştırma tablosu |
+| 6. Değer haritası (5) | ✅ | 30 m değer ve fiyat indeksi haritası (GeoTIFF) |
+| 7. Web uygulaması (20) | ✅ | 11 sayfa (ParselPusula); isimler + danışman + uyarı her sayfada; harici API yok |
+| 8. GitHub + Zenodo + yayın (20) | 🟡 | GitHub ✅ · Streamlit Cloud ✅ · **üye commit'leri ve Zenodo DOI eksik** |
+| Rapor | 🟡 | Hazır (İngilizce, 25 sayfa, gizli ek dahil); **DOI ve Muhittin'in katkı satırı** boş |
 
-### ✅ Kalan işler (sırayla)
-1. [ ] **Git + GitHub:** public depo aç; **her üye en az bir commit'i kendi GitHub hesabından atsın** (şartname "her üyenin
-   katkısını gösteren commit geçmişi" istiyor). `../data_private/` ve ham `value_points.csv` **asla** eklenmeyecek
-2. [x] **Streamlit Community Cloud:** yayında → https://parselpusula-manisa.streamlit.app
-3. [ ] **Zenodo:** zenodo.org'a GitHub ile giriş → depoyu aç → GitHub'da release oluştur (ör. `v1.0`) → DOI'yi al
-4. [ ] DOI rozetindeki `XXXXXXX` ve README'deki `YOUR-APP` linkini gerçek değerlerle değiştir, commit'le
-5. [ ] **Rapor:** kapak (isimler, numaralar, danışman), veri, ön işleme, özellikler, model, harita, uygulama, bulgular,
-   GitHub/DOI/URL; özel ek: URL + İlan No listesi (`../data_private/value_points.csv`)
-6. [ ] **Bu geçici bölümü README'den sil** ve son commit'i at
+**Kişi 1 — Serra Özturhan:** projenin ve kodun ilk sürümü (backend, eğitim betikleri, uygulamanın ilk hâli), GEE özellik
+betikleri, OSM ve çevrimdışı özellik yığını, Moran/LISA, modeller ve SHAP, değer haritaları, data dictionary.
 
-> ⚠️ `../data_private/` klasörü ve ham `value_points.csv` dosyası URL ve İlan No içerir: **asla GitHub'a yüklemeyin**
-> (şartname kuralı). Bunlar sadece raporun özel ekine girer.
+**Kişi 2 — Alperen Korkut:** ilanların toplanması ve kontrolü, veri temizleme (kodlama, sayı biçimi, birim fiyat),
+şartname kontrolü, GEE Sentinel-2 şekli, uygulamanın tamamlanması ve tam testi (senaryo, yükleme/yeniden eğitim, indirme),
+ParselPusula arayüzü ve "Kodlar" sekmesi, GitHub deposu, Streamlit Cloud yayını, rapor.
+
+**Muhittin Cantürk:** üstleneceği iş belirlenecek (aşağıdaki 2. adım).
+
+### 📋 Yapılacaklar (sırayla)
+1. [ ] **Serra:** GitHub davetini kabul et (github.com/alperen-al/gis-land-valuation/invitations) → README'deki üye
+   tablosunda kendi satırındaki "—" yerine katkını İngilizce yaz → *Commit changes*
+2. [ ] **Muhittin:** GitHub kullanıcı adını Alperen'e ver (davet gönderilecek) → gerçek bir iş yap (ör. yayındaki uygulamayı
+   baştan sona dene ve hataları bildir / raporu oku ve düzelt / sunumda bir bölümü üstlen) → README'deki satırına bunu yaz
+   ve commit'le. *Şartname her üyenin commit'ini istiyor.*
+3. [ ] **Zenodo:** Alperen zenodo.org'a GitHub ile giriş yapar → depo açılır → GitHub'da **v1.0** sürümü → DOI alınır
+4. [ ] **Son düzeltmeler:** DOI → README rozeti (`XXXXXXX`) ve rapor; Muhittin'in satırı → rapor; **bu geçici bölüm silinir**
+5. [ ] **Teslim (zip):** aşağıdakiler tek zip'e konur ve hocanın OneDrive dosya isteme linkine **bir kişi** yükler
+   (yüklenen dosya sonradan değiştirilemeyebilir → yalnızca son hâli yükleyin)
+
+### 📦 Teslim zip'inin içeriği (en son hazırlanacak)
+- `CME434_Final_Report_ParselPusula.pdf` (+ `.docx`) — rapor, gizli Ek A (İlan No + URL) dahil
+- `links.txt` — GitHub deposu, Zenodo DOI, uygulama linki
+- `data_private/` — İlan No ve URL içeren tam veri dosyaları (`value_points.csv/.gpkg/.shp/.geojson`, `regression_dataset.csv`)
+- Kaynak kod: GitHub v1.0 sürümünün zip'i
+
+> ⚠️ Zip ve `data_private/` **yalnızca hocaya** gider; **asla GitHub'a yüklenmez** (şartname kuralı, `.gitignore` zip'i engeller).
 
 ---
 
