@@ -25,17 +25,19 @@ teslim** kaldı.
 | 8. GitHub + Zenodo + yayın (20) | 🟡 | GitHub ✅ · Streamlit Cloud ✅ · **üye commit'leri ve Zenodo DOI eksik** |
 | Rapor | 🟡 | Hazır (İngilizce, 25 sayfa, gizli ek dahil); **DOI ve Muhittin'in katkı satırı** boş |
 
-**Kişi 1 — Serra Özturhan:** projenin ve kodun ilk sürümü (backend, eğitim betikleri, uygulamanın ilk hâli), GEE özellik
+**Kişi 1 — Serra Özturhan:** ilanların üçte birinin elle toplanması, projenin ve kodun ilk sürümü (backend, eğitim betikleri, uygulamanın ilk hâli), GEE özellik
 betikleri, OSM ve çevrimdışı özellik yığını, Moran/LISA, modeller ve SHAP, değer haritaları, data dictionary.
 
-**Kişi 2 — Alperen Korkut:** ilanların toplanması ve kontrolü, veri temizleme (kodlama, sayı biçimi, birim fiyat),
+**Kişi 2 — Alperen Korkut:** ilanların üçte birinin elle toplanması, tüm verinin kontrolü, veri temizleme (kodlama, sayı biçimi, birim fiyat),
 şartname kontrolü, GEE Sentinel-2 şekli, uygulamanın tamamlanması ve tam testi (senaryo, yükleme/yeniden eğitim, indirme),
 ParselPusula arayüzü ve "Kodlar" sekmesi, GitHub deposu, Streamlit Cloud yayını, rapor.
 
-**Muhittin Cantürk:** üstleneceği iş belirlenecek (aşağıdaki 2. adım).
+**Muhittin Cantürk:** ilanların üçte birinin elle toplanması; GitHub daveti gönderildi (MuhittinCanturk), README satırını kendisi yazacak.
+
+> 305 ilan üç üye arasında eşit bölünerek toplandı (her üye yaklaşık üçte biri).
 
 ### 📋 Yapılacaklar (sırayla)
-1. [ ] **Serra:** GitHub davetini kabul et (github.com/alperen-al/gis-land-valuation/invitations) → README'deki üye
+1. [x] **Serra:** GitHub davetini kabul et (github.com/alperen-al/gis-land-valuation/invitations) → README'deki üye
    tablosunda kendi satırındaki "—" yerine katkını İngilizce yaz → *Commit changes*
 2. [ ] **Muhittin:** GitHub kullanıcı adını Alperen'e ver (davet gönderilecek) → gerçek bir iş yap (ör. yayındaki uygulamayı
    baştan sona dene ve hataları bildir / raporu oku ve düzelt / sunumda bir bölümü üstlen) → README'deki satırına bunu yaz
@@ -63,7 +65,7 @@ ParselPusula arayüzü ve "Kodlar" sekmesi, GitHub deposu, Streamlit Cloud yayı
 
 | Name | Student number | Role / contribution (each member writes their own) |
 |---|---|---|
-| Alperen Korkut | 2210213055 | Listing data collection and checking, completion and testing of the web GIS, GEE study-area figure, repository |
+| Alperen Korkut | 2210213055 | Manual collection of one third of the listings, checking of the full dataset, completion and testing of the web GIS, GEE study-area figure, repository |
 | Muhittin Cantürk | 2210213001 | — |
 | Serra Özturhan | 2210213039 | First version of the code and app structure, Google Earth Engine feature extraction scripts, OpenStreetMap download and offline feature stack,offline feature stack, manual collection of 305 land listings, dataset QC, GEE/OSM feature extraction, and local app testing. |
 
@@ -72,7 +74,7 @@ ParselPusula arayüzü ve "Kodlar" sekmesi, GitHub deposu, Streamlit Cloud yayı
 > Results are guidance only and are not an official appraisal by a licensed valuation expert.
 
 ## Summary
-Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually on 18–19 December 2026** (ad dates 26 Nov – 19 Dec 2026)
+Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually on 18–19 December 2026** by the three group members (about one third each) (ad dates 26 Nov – 19 Dec 2026)
 and combined with **15 remote-sensing / GIS features** (Sentinel-2 NDVI/NDBI/MNDWI, VIIRS night lights, SRTM elevation/slope,
 ESA WorldCover built-up share, JRC GHSL built-up change, 7 OpenStreetMap distances) plus ad details (m², imar, tapu, kimden).
 Random Forest, XGBoost and LightGBM were tuned and compared with nested **spatial block cross-validation**; the best model
@@ -156,7 +158,7 @@ Reproduce the analysis (Python 3.12, pinned versions): `pip install -r requireme
 3. Put the resulting `https://….streamlit.app` URL at the top of this README and in the report.
 
 ## Data policy
-Listings were collected **manually** from publicly visible real-estate listings (no scraping or bots), following the terms of use of the sites,
+Listings were collected **manually** by the three group members (the work was divided equally) from publicly visible real-estate listings (no scraping or bots), following the terms of use of the sites,
 without seller names or phone numbers. Following the course rules, the **raw listing data, listing URLs and İlan No are not published here**
 (they are kept in the private report appendix). Only the variables needed by the model are published: coordinates, price, m², zoning (imar),
 ad date and the derived features. See `data_dictionary.md`.

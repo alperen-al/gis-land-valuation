@@ -241,7 +241,7 @@ if page == PAGES[0]:
                     col.button(label, key=f"go_{i}", on_click=go, args=(PAGES[i],), width="stretch")
         st.markdown('<div class="pp-section-title">Nasıl çalışır?</div>', unsafe_allow_html=True)
         st.markdown(f"""<ol class="pp-steps">
-<li><b>Veri:</b> {len(S)} “Satılık Arsa” ilanı 18–19 Aralık 2026'da elle toplandı; fiyat, m², imar, tapu ve konum kaydedildi.</li>
+<li><b>Veri:</b> {len(S)} “Satılık Arsa” ilanı 18–19 Aralık 2026'da üç grup üyesi tarafından (her biri yaklaşık üçte biri) elle toplandı; fiyat, m², imar, tapu ve konum kaydedildi.</li>
 <li><b>Özellikler:</b> Sentinel-2 (NDVI, NDBI, MNDWI), VIIRS gece ışığı, SRTM yükseklik/eğim, yapılaşma ve 7 OSM mesafesi.</li>
 <li><b>Model:</b> Random Forest, XGBoost ve LightGBM mekânsal blok çapraz doğrulamayla karşılaştırıldı; en iyisi LightGBM.</li>
 <li><b>Karar desteği:</b> her konum için TL/m², fiyat indeksi, adil fiyat kontrolü ve senaryolar; tamamen kendi sunucumuzda çalışır.</li>
@@ -541,7 +541,7 @@ elif page == PAGES[8]:
 elif page == PAGES[9]:
     ui.page_header("ℹ️", "Yöntem ve veri", "Veri, özellikler, model karşılaştırması, mekânsal otokorelasyon ve SHAP açıklamaları.")
     st.markdown(f"""
-- **Veri:** {len(S)} “Satılık Arsa” ilanı, Yunusemre (Manisa); ilan tarihleri 26.11.2026 – 19.12.2026; ilanlar 18–19 Aralık 2026'da elle toplandı.
+- **Veri:** {len(S)} “Satılık Arsa” ilanı, Yunusemre (Manisa); ilan tarihleri 26.11.2026 – 19.12.2026; ilanlar 18–19 Aralık 2026'da üç grup üyesi tarafından eşit bölünerek elle toplandı.
 - **Özellikler (15 uzaktan algılama/GIS + ilan):** Sentinel-2 (NDVI, NDBI, MNDWI), VIIRS gece ışığı, SRTM (yükseklik, eğim), ESA WorldCover, JRC GHSL,
   OpenStreetMap mesafeleri (merkez, ana yol, durak, okul, hastane, park, su) ve ilan bilgileri (m², imar, tapu, kimden). Tüm katmanlar yerelde saklanır; çalışma anında dış API kullanılmaz.
 - **Model:** LightGBM (log birim fiyat), RF ve XGBoost ile karşılaştırıldı; mekânsal blok çapraz doğrulama.
