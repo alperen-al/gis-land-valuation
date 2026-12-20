@@ -22,6 +22,7 @@ from sklearn.cluster import KMeans
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import r2_score, mean_squared_error, median_absolute_error, mean_absolute_error
 from lightgbm import LGBMRegressor
+from xgboost import XGBRegressor
 from pyproj import Transformer
 from PIL import Image
 import matplotlib
@@ -132,10 +133,14 @@ def dummy_columns(df, levels):
     return cols
 
 # ------------------------------------------------------------------ model
-# Seçilen en iyi hiper-parametrelerle yeni bir LightGBM modeli kurar (random_state=42: her seferinde aynı sonuç).
-def new_model(params):
-    p = dict(params); p.setdefault("subsample_freq", 1)
-    return LGBMRegressor(**p, random_state=42, n_jobs=1, verbose=-1)
+# Seçilen en iyi model türüyle (meta['best_model']: XGBoost / LightGBM) ve ayarlanmış hiper-parametrelerle yeni model kurar
+# (random_state=42: her seferinde aynı sonuç). Model türü train_models.py'deki karşılaştırmada seçilir.
+def new_model(params, algo="XGBoost"):
+    p = dict(params)
+    if algo == "LightGBM":
+        p.setdefault("subsample_freq", 1)
+        return LGBMRegressor(**p, random_state=42, n_jobs=1, verbose=-1)
+    return XGBRegressor(**p, random_state=42, n_jobs=1, verbosity=0)
 
 # Doğruluk ölçütleri. Model log(TL/m²) tahmin eder; exp() ile TL/m²'ye çevrilip R², RMSE ve
 # medyan mutlak hata hesaplanır. Hem log ölçeğinde hem TL/m² ölçeğinde raporlanır.
@@ -152,13 +157,13 @@ def metrics(y_log, p_log):
 #        2) GroupKFold her katmanda bütün blokları teste ayırır; model hiç görmediği bölgede test edilir.
 #        3) Her ilan için 'görmediği veriyle' yapılan tahmin (out-of-fold) toplanır; bu tahminler adil fiyat
 #           sınıflamasında da kullanılır, yani bir ilan kendi fiyatını görmüş bir modelle yargılanmaz.
-def block_cv(df, params, levels, cols, n_blocks=10, n_folds=5):
+def block_cv(df, params, levels, cols, n_blocks=10, n_folds=5, algo="XGBoost"):
     """Spatial block cross-validation (KMeans blocks of coordinates + GroupKFold)."""
     d = apply_levels(df, levels).reset_index(drop=True); X = design(d, cols); y = np.log(d["unit_tl_m2"].values)
     g = KMeans(min(n_blocks, max(2, len(d) // 5)), random_state=42, n_init=10).fit_predict(d[["x", "y"]])
     oof = np.zeros(len(d))
     for tr, te in GroupKFold(min(n_folds, len(set(g)))).split(X, y, g):
-        oof[te] = new_model(params).fit(X.iloc[tr], y[tr]).predict(X.iloc[te])
+        oof[te] = new_model(params, algo).fit(X.iloc[tr], y[tr]).predict(X.iloc[te])
     return np.exp(oof), metrics(y, oof)
 
 # models/versions.json: her model sürümünün dosyası, tarihi, eğitim ilan sayısı ve CV doğruluğu.
@@ -256,8 +261,8 @@ def classify(ratio, tol=config.FAIR_TOLERANCE):
     return np.where(ratio < 1 - tol, "Ucuz (underpriced)", np.where(ratio > 1 + tol, "Pahalı (overpriced)", "Adil (fair)"))
 
 # Tüm ilanları puanlar: mekânsal CV ile her ilanın görmediği veriden tahmini alınır, oran ve sınıf eklenir.
-def score_listings(df, params, levels, cols):
-    pred, m = block_cv(df, params, levels, cols)
+def score_listings(df, params, levels, cols, algo="XGBoost"):
+    pred, m = block_cv(df, params, levels, cols, algo=algo)
     out = df.copy().reset_index(drop=True)
     out["pred_unit_tl_m2"] = pred; out["ratio"] = out["unit_tl_m2"] / pred
     out["deger_sinifi"] = classify(out["ratio"].values)
@@ -374,10 +379,10 @@ def retrain(new_rows):
     keep = [c for c in old.columns if c in new_rows.columns]
     allr = pd.concat([old, new_rows[keep]], ignore_index=True)
     levels = group_levels(allr); cols = dummy_columns(allr, levels)
-    scored, after = score_listings(allr, meta["params"], levels, cols)
+    scored, after = score_listings(allr, meta["params"], levels, cols, meta.get("best_model", "XGBoost"))
     before = ver["cv"]
     d = apply_levels(allr, levels); X = design(d, cols)
-    mdl = new_model(meta["params"]).fit(X, np.log(d["unit_tl_m2"]))
+    mdl = new_model(meta["params"], meta.get("best_model", "XGBoost")).fit(X, np.log(d["unit_tl_m2"]))
     n = ver["version"] + 1; fn = f"model_v{n}.joblib"
     newmeta = {**meta, "features": cols, "levels": levels, "n_train": int(len(allr)), "version": n,
                "trained": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}

@@ -10,7 +10,7 @@
   "contributors": [
     {"name": "Abujayyab, Sohaib K. M.", "affiliation": "Karabük University", "type": "Supervisor"}
   ],
-  "keywords": ["GIS", "land valuation", "machine learning", "LightGBM", "spatial cross-validation", "Streamlit", "Manisa"],
+  "keywords": ["GIS", "land valuation", "machine learning", "XGBoost", "LightGBM", "spatial cross-validation", "Streamlit", "Manisa"],
   "license": "mit",
   "notes": "Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab. Course: CME434 Geographic Information Systems, Karabük University."
 }

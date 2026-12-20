@@ -58,7 +58,7 @@ QA = [
     ("Bir noktaya tıklayınca tahmin nasıl yapılıyor?",
      "Harita tıklanan koordinatı Python'a döndürür (`returned_objects=['last_clicked']`). Koordinat UTM'ye çevrilir ve yerel "
      "15 bantlı rasterden o noktanın özellikleri çift doğrusal interpolasyonla okunur. Bu özellikler + kenar çubuğundaki parsel "
-     "bilgileri (m², imar, tapu, kimden) LightGBM modeline verilir; model log(TL/m²) döndürür, exp() ile TL/m²'ye çevrilir.",
+     "bilgileri (m², imar, tapu, kimden) seçilen XGBoost modeline verilir; model log(TL/m²) döndürür, exp() ile TL/m²'ye çevrilir.",
      [("app.py", "section", "elif page == PAGES[1]:", "Harita sayfası"), ("app.py", "func", "show_map", "Tıklamanın geri dönmesi"),
       ("core.py", "func", "sample_features", "Noktadaki 15 özelliği okuma"), ("core.py", "func", "predict_point", "Tek nokta tahmini")]),
     ("Çapraz doğrulamayı neden mekânsal yaptınız?",
@@ -86,10 +86,11 @@ QA = [
      "ucuz demektir. Haritada renk skalasının ortası (krem) indeks 100'dür.",
      [("core.py", "func", "to_index", "İndeks formülü"), ("app.py", "section", "elif page == PAGES[6]:", "Fiyat indeksi sayfası"),
       ("core.py", "func", "overlay_png", "Haritada renklendirme")]),
-    ("Hangi modelleri karşılaştırdınız, neden LightGBM?",
+    ("Hangi modelleri karşılaştırdınız, neden XGBoost?",
      "Random Forest, XGBoost ve LightGBM iç içe mekânsal CV ile karşılaştırıldı. Seçim ölçütü log ölçeğinde RMSE: "
-     "**LightGBM 0,710** (R² log 0,692), XGBoost 0,719 (0,684), RF 0,726 (0,678). Medyan tahmin (baseline) 1,297. "
-     "LightGBM en düşük hatayı verdiği için seçildi; ayrıca küçük veride hızlı ve düzenlileştirme (reg_lambda) destekli.",
+     "**XGBoost 0,698** (R² log 0,702), LightGBM 0,718 (0,684), RF 0,719 (0,684). Medyan tahmin (baseline) 1,328. "
+     "XGBoost, önceden belirlenen ölçütte en düşük hatayı verdiği için seçildi; sığ ağaçlar (derinlik 3) ve L2 düzenlileştirme "
+     "(reg_lambda 10) küçük veride aşırı öğrenmeyi önlüyor.",
      [("train_models.py", "func", "final", "Karşılaştırma ve seçim"), ("train_models.py", "func", "space", "Model tanımları")]),
     ("Hiper-parametre ayarı nasıl yapıldı?",
      "RandomizedSearchCV ile her model için **20 farklı ayar** denendi; katmanlar mekânsal bloklara göre (GroupKFold). "
@@ -112,8 +113,8 @@ QA = [
      "tahmin edince uç değerler eğitimi domine etmez ve hata oransal (yüzde gibi) olur. Sonuçlar exp() ile TL/m²'ye çevrilir.",
      [("train_models.py", "func", "load", "Hedefin log alınması"), ("core.py", "func", "metrics", "Geri dönüşüm ve ölçütler")]),
     ("Model doğruluğu ne kadar?",
-     "Mekânsal CV ile (uygulamadaki sürüm 1): **R² (log) = 0,69**, medyan mutlak hata ≈ **710 TL/m²**, RMSE ≈ 9.508 TL/m². "
-     "TL/m² cinsinden R² düşük (~0,15) çünkü birkaç çok pahalı ilan RMSE'yi büyütüyor; tipik hatayı medyan mutlak hata daha iyi "
+     "İç içe mekânsal CV ile: **R² (log) = 0,70**, medyan mutlak hata ≈ **660 TL/m²**, RMSE ≈ 9.443 TL/m² (uygulamadaki sürüm 1'in "
+     "mekânsal CV'si: R² log 0,71, medyan hata ≈ 760 TL/m²). TL/m² cinsinden R² düşük (~0,17) çünkü birkaç çok pahalı ilan RMSE'yi büyütüyor; tipik hatayı medyan mutlak hata daha iyi "
      "gösterir. Model, medyan tahmininden (baseline) açıkça iyi. Sonuçlar yönlendiricidir, resmi ekspertiz değildir.",
      [("train_models.py", "func", "metrics", "Ölçütler"), ("core.py", "func", "block_cv", "Uygulamada doğruluk ölçümü")]),
     ("Model sürümleri nasıl tutuluyor?",
@@ -129,9 +130,9 @@ QA = [
      [("app.py", "section", "elif page == PAGES[7]:", "Yükleme sayfası ve butonlar"), ("core.py", "func", "retrain", "Yeniden eğitim"),
       ("core.py", "func", "build_rows", "Özelliklerin eklenmesi")]),
     ("Moran's I ve LISA ne gösteriyor?",
-     "Global Moran's I (log birim fiyat) = **0,074, z = 2,88, p = 0,004**: fiyatlar mekânsal olarak anlamlı biçimde kümeleniyor "
-     "(komşuluk: en yakın 8 ilan, 999 permütasyon). LISA yerel kümeleri gösterir: 17 High-High (pahalı küme), 10 Low-Low, "
-     "10 High-Low, 6 Low-High, 262 anlamsız. Bu sonuç mekânsal CV kullanmamızın gerekçesidir.",
+     "Global Moran's I (log birim fiyat) = **0,331, z = 12,35, p = 0,001**: fiyatlar mekânsal olarak belirgin biçimde kümeleniyor "
+     "(komşuluk: en yakın 8 ilan, 999 permütasyon). LISA yerel kümeleri gösterir: 46 High-High (pahalı küme), 43 Low-Low, "
+     "12 High-Low, 10 Low-High, 194 anlamsız. Bu sonuç mekânsal CV kullanmamızın gerekçesidir.",
      [("train_models.py", "func", "moran", "Moran's I ve LISA")]),
     ("Özellikler (NDVI, gece ışığı, mesafeler) nereden geldi?",
      "**Google Earth Engine:** Sentinel-2 (NDVI, NDBI, MNDWI; son 1 yılın bulutsuz medyanı), NOAA VIIRS gece ışığı, SRTM "
@@ -141,7 +142,7 @@ QA = [
       ("build_backend.py", "file", None, "Yerel 15 bantlı raster")]),
     ("Özellik önemleri (SHAP) ne diyor?",
      "SHAP her tahmini özellik katkılarına ayırır. En önemliler: **alan (m²)** (büyük parselde birim fiyat düşer), **toplu "
-     "taşıma durağına mesafe**, **imar = Tarla**, **merkeze mesafe**, **gece ışıkları**, imar = Konut, hastaneye mesafe. "
+     "taşıma durağına mesafe**, **gece ışıkları**, **imar = Tarla**, imar = Konut, hastaneye ve merkeze mesafe. "
      "Yani konum ve erişilebilirlik, alan ve imardan sonra en belirleyici etkenler.",
      [("train_models.py", "range", "ex = shap.TreeExplainer", "meta = {", "SHAP hesabı ve grafikleri")]),
     ("Senaryo analizi nasıl çalışıyor?",

@@ -49,7 +49,7 @@ def clean(s):
 # X = m² + 15 özellik + one-hot kategoriler.
 def load():
     df = pd.read_csv(DATA)
-    df["y"] = np.log(df["unit_tl_m2"])
+    df["target"] = np.log(df["unit_tl_m2"])   # hedef ayrı sütunda: "y" UTM koordinatıdır, üzerine yazılmamalı
     cats = ["imar_durumu", "tapu_durumu", "kimden"]
     for c in cats:
         vc = df[c].value_counts()
@@ -70,7 +70,7 @@ def blocks(df):
 # ---------------------------------------------------------------- Moran / LISA
 # MORAN'S I ve LISA (mekânsal otokorelasyon)
 # Soru: yakın arsaların fiyatları birbirine benziyor mu? Komşuluk: her ilan için en yakın 8 ilan (KNN k=8), satır standardize.
-# Global Moran's I > 0 ve p < 0,05 ise fiyatlar mekânsal olarak kümelenir (bizde I = 0,074, z = 2,88, p = 0,004).
+# Global Moran's I > 0 ve p < 0,05 ise fiyatlar mekânsal olarak kümelenir (bizde I = 0,331, z = 12,35, p = 0,001).
 # Anlamlılık 999 permütasyonla test edilir. LISA (yerel Moran) her ilanı High-High, Low-Low vb. kümeye ayırır -> lisa_map.png.
 # Aynı koordinatlı ilanlar için 1 m'lik küçük kaydırma (jitter) eklenir; yoksa komşuluk hesabı bozulur.
 def moran():
@@ -81,11 +81,11 @@ def moran():
     xy = df[["x", "y"]].values + rng.normal(0, 1.0, (len(df), 2))  # 1 m jitter: identical coordinates
     w = KNN.from_array(xy, k=8); w.transform = "r"
     res = {}
-    for name, v in [("log_unit_tl_m2", df["y"].values), ("unit_tl_m2", df["unit_tl_m2"].values)]:
+    for name, v in [("log_unit_tl_m2", df["target"].values), ("unit_tl_m2", df["unit_tl_m2"].values)]:
         np.random.seed(SEED)                                   # reproducible permutation test
         m = Moran(v, w, permutations=999)
         res[name] = {"I": round(m.I, 4), "E[I]": round(m.EI, 4), "z_sim": round(m.z_sim, 3), "p_sim": m.p_sim}
-    lm = Moran_Local(df["y"].values, w, permutations=999, seed=SEED)
+    lm = Moran_Local(df["target"].values, w, permutations=999, seed=SEED)
     lab = np.where(lm.p_sim < 0.05, lm.q, 0)
     names = {0: "Not significant", 1: "High-High", 2: "Low-High", 3: "Low-Low", 4: "High-Low"}
     colors = {0: "#d9d9d9", 1: "#d7191c", 2: "#abd9e9", 3: "#2c7bb6", 4: "#fdae61"}
@@ -143,7 +143,7 @@ def metrics(y_true_log, pred_log):
 # Böylece test verisi ne eğitimde ne ayarda görülür -> doğruluk tahmini dürüsttür.
 # Karşılaştırma için 'baseline' = eğitim verisinin medyan fiyatını herkese tahmin etmek (model bundan iyi olmalı).
 def cv(name):
-    df, X = load(); y = df["y"].values; g = blocks(df)
+    df, X = load(); y = df["target"].values; g = blocks(df)
     oof = np.zeros(len(df)); base = np.zeros(len(df)); folds = []
     for k, (tr, te) in enumerate(GroupKFold(N_OUTER).split(X, y, g)):
         s = tune(name, X.iloc[tr], y[tr], g[tr], N_INNER)      # tuning only on training blocks
@@ -165,7 +165,7 @@ def cv(name):
 #  4) model ve meta bilgisi (parametreler, sütunlar, hedef) best_model.joblib olarak kaydedilir.
 def final():
     import shap
-    df, X = load(); y = df["y"].values; g = blocks(df)
+    df, X = load(); y = df["target"].values; g = blocks(df)
     rows, best = [], None
     for name, label in [("rf", "Random Forest"), ("xgb", "XGBoost"), ("lgbm", "LightGBM")]:
         r = json.load(open(f"{OUT}/cv_{name}.json"))

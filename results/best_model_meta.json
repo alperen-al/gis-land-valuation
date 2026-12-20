@@ -1,11 +1,11 @@
 {
-  "best_model": "LightGBM",
+  "best_model": "XGBoost",
   "params": {
-    "subsample": 0.6,
+    "subsample": 0.8,
     "reg_lambda": 10,
-    "num_leaves": 4,
     "n_estimators": 200,
-    "min_child_samples": 10,
+    "min_child_weight": 5,
+    "max_depth": 3,
     "learning_rate": 0.05,
     "colsample_bytree": 0.5
   },

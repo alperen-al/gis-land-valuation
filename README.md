@@ -13,33 +13,45 @@
 | Serra Özturhan | 2210213039 | Manual collection of one third of the listings, first version of the code and app structure, Google Earth Engine feature extraction scripts, OpenStreetMap download and offline feature stack, dataset QC, and local app testing. |
 
 **Hosted system:** https://parselpusula-manisa.streamlit.app
+**Zenodo (v1.0):** https://doi.org/10.5281/zenodo.25446525 · **Release:** [v1.0](https://github.com/alperen-al/gis-land-valuation/releases/tag/v1.0)
 
 > Results are guidance only and are not an official appraisal by a licensed valuation expert.
 
 ## Summary
-Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually on 18–19 December 2026** by the three group members (about one third each) (ad dates 26 Nov – 19 Dec 2026)
+Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually on 18–19 December 2026** by the three group members, about one third each (ad dates 26 Nov – 19 Dec 2026),
 and combined with **15 remote-sensing / GIS features** (Sentinel-2 NDVI/NDBI/MNDWI, VIIRS night lights, SRTM elevation/slope,
 ESA WorldCover built-up share, JRC GHSL built-up change, 7 OpenStreetMap distances) plus ad details (m², imar, tapu, kimden).
 Random Forest, XGBoost and LightGBM were tuned and compared with nested **spatial block cross-validation**; the best model
-(LightGBM on log unit price) is explained with SHAP and used for a **30 m land value / price index map** and a **Streamlit web GIS**.
+(XGBoost on log unit price) is explained with SHAP and used for a **30 m land value / price index map** and a **Streamlit web GIS**.
 
 ![Study area: Sentinel-2 RGB, image date 2026-10-05](results/sentinel2_study_area.png)
 *Study area: Sentinel-2 L2A true colour image of 2026-10-05 (Google Earth Engine, `gee/00_study_area_sentinel2.js`) with the 305 listings.*
 
 | Model (nested spatial block CV, 5 folds) | R² (TL/m²) | RMSE (TL/m²) | MedAE (TL/m²) | R² (log) | RMSE (log) |
 |---|---|---|---|---|---|
-| Baseline (median) | -0.054 | 10 619 | 1 740 | -0.029 | 1.297 |
-| Random Forest | 0.131 | 9 641 | 612 | 0.678 | 0.726 |
-| XGBoost | 0.149 | 9 543 | 767 | 0.684 | 0.719 |
-| **LightGBM (selected)** | **0.144** | **9 567** | **670** | **0.692** | **0.710** |
+| Baseline (median) | -0.057 | 10 636 | 1 849 | -0.079 | 1.328 |
+| Random Forest | 0.164 | 9 456 | 687 | 0.684 | 0.719 |
+| **XGBoost (selected)** | **0.166** | **9 443** | **663** | **0.702** | **0.698** |
+| LightGBM | 0.209 | 9 199 | 714 | 0.684 | 0.718 |
 
 * Model selection criterion: RMSE of log unit price (the target). Hyper-parameters of every model were tuned with 20 random settings
   on spatial blocks (`results/tuning_results_*.csv`, `results/tuning_summary.csv`).
-* R² in TL/m² is low because a few extreme listings (up to 144 000 TL/m²) dominate squared errors; in log space the model explains
-  69 % of the variance and the typical (median) error is about 600–770 TL/m².
-* Global Moran's I of log unit price = **0.074** (z = 2.88, p = 0.004; KNN k = 8, 999 permutations): weak but significant positive spatial
-  autocorrelation. LISA: 17 High-High, 10 Low-Low, 10 High-Low, 6 Low-High clusters (`results/lisa_map.png`).
-* Most important features (mean |SHAP|): parcel area, distance to public transport, imar = Tarla, distance to city centre, night lights.
+* Spatial blocks: KMeans (k = 10) on the projected listing coordinates (x, y, EPSG:32635); 5 outer folds hold out whole blocks,
+  3 inner folds tune the hyper-parameters.
+* R² in TL/m² is low because a few extreme listings (up to 144 000 TL/m²) dominate squared errors (one fold has RMSE 20 039 TL/m²,
+  the others 2 496–5 654); in log space the model explains 70 % of the variance and the typical (median) error is about 660 TL/m².
+* Global Moran's I of log unit price = **0.331** (z = 12.35, p = 0.001; KNN k = 8, 999 permutations; unit price: I = 0.177, p = 0.001):
+  clear positive spatial autocorrelation. LISA (p < 0.05): 46 High-High, 43 Low-Low, 12 High-Low, 10 Low-High, 194 not significant
+  (`results/lisa_map.png`).
+* Most important features (mean |SHAP|): parcel area, distance to public transport, night lights, imar = Tarla / Konut, distance to hospital and city centre.
+
+### Figures
+| LISA cluster map | SHAP (XGBoost) | Price index map (median = 100) |
+|---|---|---|
+| ![LISA](results/lisa_map.png) | ![SHAP](results/shap_bar.png) | ![Price index](results/price_index_map.png) |
+
+The full workflow with outputs (data quality checks, features, Moran's I, model comparison, SHAP, value map and a standalone
+prediction) is shown in [`notebooks/01_pipeline.ipynb`](notebooks/01_pipeline.ipynb).
 
 ## Web GIS (decision support system)
 Eleven pages (app name: **ParselPusula**), each showing the project title, group members, supervisor and the "guidance only" disclaimer:
@@ -63,6 +75,11 @@ All feature layers are stored locally (`data/features_stack.tif`, 15 bands, 30 m
 location. No Google Earth Engine, Google Maps or other external API is called at run time; the OpenStreetMap basemap is optional
 (sidebar switch) and the app works without it.
 
+## Development history
+The first version of the code (backend, training scripts, app skeleton, GEE and OSM scripts) was written by Serra Özturhan and
+uploaded to this repository in one batch by Alperen Korkut when the repository was created; later commits complete and test the
+system. Every member's role is given in the table above and in the report.
+
 ## Repository layout
 ```
 app.py                  Streamlit web GIS (decision support system)
@@ -80,7 +97,7 @@ data/                   features_stack.tif; value_points.gpkg / .shp / .geojson 
 data_dictionary.md      name, unit and source of every column
 models/                 versioned models (model_v*.joblib, versions.json)
 results/                model comparison, tuning, CV folds, Moran/LISA, SHAP plots, value map GeoTIFFs, Sentinel-2 figure
-notebooks/              pipeline notebook
+notebooks/              pipeline notebook with outputs (01_pipeline.ipynb)
 ```
 
 ## Run locally
