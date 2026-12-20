@@ -1,6 +1,6 @@
 # A GIS and ML-Based Land Parcel Valuation System for Decision Support
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25446525.svg)](https://doi.org/10.5281/zenodo.25446525)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25446524.svg)](https://doi.org/10.5281/zenodo.25446524)
 
 **Course:** CME434 Geographic Information Systems, Karabük University
 **Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
@@ -13,7 +13,7 @@
 | Serra Özturhan | 2210213039 | Manual collection of one third of the listings, first version of the code and app structure, Google Earth Engine feature extraction scripts, OpenStreetMap download and offline feature stack, dataset QC, and local app testing. |
 
 **Hosted system:** https://parselpusula-manisa.streamlit.app
-**Zenodo (v1.0):** https://doi.org/10.5281/zenodo.25446525 · **Release:** [v1.0](https://github.com/alperen-al/gis-land-valuation/releases/tag/v1.0)
+**Zenodo:** https://doi.org/10.5281/zenodo.25446524 (all versions, resolves to the latest) · **Latest release:** [v1.1](https://github.com/alperen-al/gis-land-valuation/releases/tag/v1.1)
 
 > Results are guidance only and are not an official appraisal by a licensed valuation expert.
 

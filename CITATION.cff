@@ -4,8 +4,8 @@ title: "A GIS and ML-Based Land Parcel Valuation System for Decision Support"
 type: software
 license: MIT
 date-released: 2026-12-20
-version: v1.0
-doi: 10.5281/zenodo.25446525
+version: v1.1
+doi: 10.5281/zenodo.25446524
 repository-code: "https://github.com/alperen-al/gis-land-valuation"
 url: "https://parselpusula-manisa.streamlit.app"
 authors:
