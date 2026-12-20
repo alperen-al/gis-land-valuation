@@ -70,11 +70,11 @@ Cloud'da yayına alma, Zenodo DOI ve rapor**; bunları grup üyelerinin kendi he
 **Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 **Group members:**
 
-| Name | Student number |
-|---|---|
-| Alperen Korkut | 2210213055 |
-| Muhittin Cantürk | 2210213001 |
-| Serra Özturhan | 2210213039 |
+| Name | Student number | Role / contribution (each member writes their own) |
+|---|---|---|
+| Alperen Korkut | 2210213055 | Listing data collection and checking, completion and testing of the web GIS, GEE study-area figure, repository |
+| Muhittin Cantürk | 2210213001 | — |
+| Serra Özturhan | 2210213039 | — |
 
 **Hosted system:** https://YOUR-APP.streamlit.app  <!-- replace with the public URL -->
 
