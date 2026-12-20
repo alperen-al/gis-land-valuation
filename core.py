@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np, pandas as pd, rasterio, joblib
 from rasterio.io import MemoryFile
 from rasterio.warp import calculate_default_transform, reproject, Resampling
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, distance_transform_edt
 from scipy.spatial import cKDTree
 from sklearn.cluster import KMeans
 from sklearn.model_selection import GroupKFold
@@ -18,6 +18,12 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import colormaps, colors as mcolors
 import config
+
+# Brand colour ramps (low value = deep teal, median = warm cream, high value = terracotta / brick)
+PARSEL_COLORS = ["#0F4F43", "#2C8A73", "#8CC4AE", "#F3EAD3", "#E2B56F", "#C8643B", "#7A2A1D"]
+CHANGE_COLORS = ["#8E3220", "#D9875B", "#F4ECDA", "#6DB39A", "#145C4D"]
+for _n, _c in (("parsel", PARSEL_COLORS), ("parsel_change", CHANGE_COLORS)):
+    if _n not in colormaps: colormaps.register(mcolors.LinearSegmentedColormap.from_list(_n, _c))
 
 ROOT = Path(__file__).parent
 DATA, MODELS, RESULTS = ROOT / "data", ROOT / "models", ROOT / "results"
@@ -157,18 +163,25 @@ def to_index(pred):
     return 100.0 * pred / np.nanmedian(pred)
 
 # ------------------------------------------------------------------ rendering / export
-def overlay_png(arr, transform, vmin, vmax, cmap="RdYlGn_r", alpha=0.75):
-    """Colourised array (EPSG:32635) -> (PNG bytes, [[south, west], [north, east]]) in lat/lon for Leaflet."""
+def overlay_png(arr, transform, vmin, vmax, cmap="parsel", alpha=0.78, center=None, feather_px=10):
+    """Colourised array (EPSG:32635) -> (PNG bytes, [[south, west], [north, east]]) in lat/lon for Leaflet.
+    `center` maps that value to the middle of the ramp (e.g. index 100); edges of the valid area fade out softly."""
     H, W = arr.shape
     T, w, h = calculate_default_transform(rasterio.crs.CRS.from_epsg(32635), "EPSG:4326", W, H,
                                           *rasterio.transform.array_bounds(H, W, transform))
     dst = np.full((h, w), np.nan, dtype="float32")
     reproject(arr.astype("float32"), dst, src_transform=transform, src_crs="EPSG:32635",
               dst_transform=T, dst_crs="EPSG:4326", resampling=Resampling.nearest, dst_nodata=np.nan)
-    norm = np.clip((dst - vmin) / (vmax - vmin), 0, 1)
+    if center is None:
+        norm = (dst - vmin) / (vmax - vmin)
+    else:
+        norm = np.where(dst < center, 0.5 * (dst - vmin) / (center - vmin), 0.5 + 0.5 * (dst - center) / (vmax - center))
+    norm = np.clip(np.nan_to_num(norm, nan=0.0), 0, 1)
     rgba = (colormaps[cmap](norm) * 255).astype("uint8")
-    rgba[..., 3] = np.where(np.isfinite(dst), int(alpha * 255), 0)
-    buf = io.BytesIO(); Image.fromarray(rgba).save(buf, format="PNG")
+    valid = np.isfinite(dst)
+    fade = np.clip(distance_transform_edt(valid) / max(feather_px, 1), 0, 1) if feather_px else valid.astype(float)
+    rgba[..., 3] = (alpha * 255 * fade * valid).astype("uint8")
+    buf = io.BytesIO(); Image.fromarray(rgba).save(buf, format="PNG", optimize=True)
     west, south, east, north = rasterio.transform.array_bounds(h, w, T)
     return buf.getvalue(), [[south, west], [north, east]]
 
