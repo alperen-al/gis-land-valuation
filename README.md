@@ -52,7 +52,7 @@ Cloud'da yayına alma, Zenodo DOI ve rapor**; bunları grup üyelerinin kendi he
 ### ✅ Kalan işler (sırayla)
 1. [ ] **Git + GitHub:** public depo aç; **her üye en az bir commit'i kendi GitHub hesabından atsın** (şartname "her üyenin
    katkısını gösteren commit geçmişi" istiyor). `../data_private/` ve ham `value_points.csv` **asla** eklenmeyecek
-2. [ ] **Streamlit Community Cloud:** share.streamlit.io → depoyu seç → `app.py` → Deploy → linki README'nin başına ve rapora yaz
+2. [x] **Streamlit Community Cloud:** yayında → https://parselpusula-manisa.streamlit.app
 3. [ ] **Zenodo:** zenodo.org'a GitHub ile giriş → depoyu aç → GitHub'da release oluştur (ör. `v1.0`) → DOI'yi al
 4. [ ] DOI rozetindeki `XXXXXXX` ve README'deki `YOUR-APP` linkini gerçek değerlerle değiştir, commit'le
 5. [ ] **Rapor:** kapak (isimler, numaralar, danışman), veri, ön işleme, özellikler, model, harita, uygulama, bulgular,
@@ -76,7 +76,7 @@ Cloud'da yayına alma, Zenodo DOI ve rapor**; bunları grup üyelerinin kendi he
 | Muhittin Cantürk | 2210213001 | — |
 | Serra Özturhan | 2210213039 | — |
 
-**Hosted system:** https://YOUR-APP.streamlit.app  <!-- replace with the public URL -->
+**Hosted system:** https://parselpusula-manisa.streamlit.app
 
 > Results are guidance only and are not an official appraisal by a licensed valuation expert.
 
