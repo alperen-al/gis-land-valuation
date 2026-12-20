@@ -426,7 +426,9 @@ elif page == PAGES[5]:
                     after = np.where(zone, after_all, before); label, rng = f"İmar değişikliği: {cur} → {new}", 100
                 # Yüzde değişim haritası: (sonra / önce - 1) × 100.
                 chg = 100 * (after / before - 1)
-                png, bnd = core.overlay_png(chg, Tw, -rng, rng, "parsel_change", 0.8, feather_px=6)
+                # Haritada yalnızca değişen hücreler renklendirilir (|değişim| < %0,05 saydam); ölçütler yine tüm hücrelerden hesaplanır.
+                disp = np.where(np.abs(chg) < 0.05, np.nan, chg)
+                png, bnd = core.overlay_png(disp, Tw, -rng, rng, "parsel_change", 0.8, feather_px=6)
                 m = base_map((lat, lon), 13); add_overlay(m, png, bnd, -rng, rng, "parsel_change", "Tahmini değer değişimi (%)", "Değişim")
                 add_pin(m, (lat, lon), label)
                 if not stype.startswith("🏗️"):

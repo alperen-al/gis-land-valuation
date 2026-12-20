@@ -44,6 +44,7 @@ html, body, .stApp, .stMarkdown, p, li, label, h1, h2, h3, h4, button, input, te
 [data-testid="stIconMaterial"], span[class*="material-symbols"], .material-symbols-rounded{
   font-family:'Material Symbols Rounded' !important; }
 [data-testid="stMetricValue"]{ font-size:1.75rem; }
+.stSlider p, [data-testid="stSlider"] p, [data-testid="stSliderThumbValue"]{ white-space:nowrap; text-wrap:nowrap; }
 [data-testid="stAppViewContainer"]{
   background:
     radial-gradient(1200px 500px at 85% -10%, rgba(31,111,92,.10), transparent 60%),
