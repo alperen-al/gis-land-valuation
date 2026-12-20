@@ -67,7 +67,7 @@ ParselPusula arayüzü ve "Kodlar" sekmesi, GitHub deposu, Streamlit Cloud yayı
 |---|---|---|
 | Alperen Korkut | 2210213055 | Manual collection of one third of the listings, checking of the full dataset, completion and testing of the web GIS, GEE study-area figure, repository |
 | Muhittin Cantürk | 2210213001 | Manual collection of part of the land listings, independent end-to-end testing of the hosted web GIS and bug reporting |
-| Serra Özturhan | 2210213039 | First version of the code and app structure, Google Earth Engine feature extraction scripts, OpenStreetMap download and offline feature stack,offline feature stack, manual collection of 305 land listings, dataset QC, GEE/OSM feature extraction, and local app testing. |
+| Serra Özturhan | 2210213039 | Manual collection of one third of the listings, first version of the code and app structure, Google Earth Engine feature extraction scripts, OpenStreetMap download and offline feature stack, dataset QC, and local app testing. |
 
 **Hosted system:** https://parselpusula-manisa.streamlit.app
 
