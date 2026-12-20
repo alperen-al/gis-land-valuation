@@ -1,3 +1,4 @@
+# Model eğitimi (train_models.py) için ek paketler: XGBoost, SHAP, Moran's I (esda, libpysal).
 -r requirements.txt
 xgboost==3.4.1
 shap==0.54.1

@@ -1,19 +1,29 @@
 """Streamlit web GIS: land parcel valuation decision-support system (Yunusemre, Manisa)."""
+# =====================================================================================
+# app.py — WEB ARAYÜZÜ (Streamlit). Çalıştırma: streamlit run app.py  -> tarayıcıda açılır.
+# Streamlit'te her tıklama/buton bu dosyayı yukarıdan aşağı yeniden çalıştırır; pahalı hesaplar st.cache_* ile
+# önbelleğe alınır. Hesapların hepsi core.py'de, görünüm ui.py'de, kod görüntüleyici code_viewer.py'de.
+# Sayfalar: Ana sayfa, Harita, Adil fiyat, İlan arama, Filtre, Senaryo, Fiyat indeksi, Veri ve model, İndir, Hakkında, Kodlar.
+# =====================================================================================
 import base64, json
 import numpy as np, pandas as pd, streamlit as st, folium
 import branca.colormap as bcm
 from matplotlib import colormaps, colors as mcolors
 from streamlit_folium import st_folium
-import core, config, ui
+import core, config, ui, code_viewer
 
+# Tarayıcı sekmesindeki başlık ve simge; geniş sayfa düzeni.
 st.set_page_config(page_title="ParselPusula · " + config.PROJECT_TITLE, page_icon="🧭", layout="wide")
 
 # ------------------------------------------------------------------ header (shown on every page)
+# Her sayfada: stil (CSS), ilk açılışta pusula animasyonu, başlık (proje adı, üyeler, danışman, uyarı).
 ui.inject_css()
 ui.splash()
 ui.header()
 
 # ------------------------------------------------------------------ cached backend objects
+# ÖNBELLEK: model ve 30 m tahmin ızgarası bir kez hesaplanıp saklanır. Model sürümü (VER) ya da referans parsel
+# değişirse otomatik yeniden hesaplanır; böylece sayfalar arasında gezinmek hızlıdır.
 VER = core.versions()[-1]["version"]
 
 @st.cache_resource
@@ -29,11 +39,15 @@ def get_grid(ver, m2, imar, tapu, kimden):
 def get_overlay(ver, m2, imar, tapu, kimden, vmin, vmax):
     _, idx = get_grid(ver, m2, imar, tapu, kimden); return core.overlay_png(idx, core.stack()[1], vmin, vmax, center=100)
 
+# Model, puanlanmış ilan tablosu ve raster dönüşümü yüklenir.
+# Q10 / Q90: modelin ilanlardaki hata dağılımından %80 olası aralık (tahmin aralığı metninde kullanılır).
 model, meta, vinfo = get_model(VER); S = get_scored(VER); T = core.stack()[1]
 lv = meta["levels"]
 resid = np.log(S.unit_tl_m2 / S.pred_unit_tl_m2); Q10, Q90 = np.exp(np.quantile(resid, [0.1, 0.9]))
 
 # ------------------------------------------------------------------ sidebar
+# KENAR ÇUBUĞU: 'referans parsel' seçimi. Değer haritası bu parsel tipi (m², imar, tapu, kimden) için hesaplanır.
+# 'Çevrimiçi altlık' kapatılırsa uygulama internetsiz çalışır (yalnızca kendi katmanlarımız gösterilir).
 with st.sidebar:
     ui.sidebar_brand()
     st.header("Referans parsel / Reference parcel")
@@ -48,6 +62,7 @@ with st.sidebar:
     st.caption(f"Model v{vinfo['version']} · {vinfo['date']} · n={vinfo['n_train']}")
     st.caption(f"Mekânsal CV: R²(log)={vinfo['cv']['R2_log']:.2f}, RMSE={vinfo['cv']['RMSE_TLm2']:.0f} TL/m²")
 
+# Seçilen referans parsel ve önbellek anahtarı; session_state oturum boyunca seçili noktayı hatırlar.
 REF = dict(m2=float(REF_M2), imar_durumu=REF_IMAR, tapu_durumu=REF_TAPU, kimden=REF_KIM)
 GRID_KEY = (VER, float(REF_M2), REF_IMAR, REF_TAPU, REF_KIM)
 w_, s_, e_, n_ = core.study_bounds_ll()
@@ -55,6 +70,8 @@ if "pt" not in st.session_state: st.session_state.pt = (float(S.latitude.median(
 for k in ("picked", "last_click_seen"): st.session_state.setdefault(k, None)
 
 # ------------------------------------------------------------------ helpers
+# YARDIMCI FONKSİYONLAR: harita kurma, katman ve lejant ekleme, ilan noktaları, nokta seçimi.
+# Değer sınıflarının harita renkleri: ucuz = yeşil, adil = sarı, pahalı = kırmızı.
 CLASS_COL = {"Ucuz (underpriced)": "#1F8A63", "Adil (fair)": "#E0A33B", "Pahalı (overpriced)": "#C8443A"}
 CLASS_TR = {"Ucuz (underpriced)": "Ucuz", "Adil (fair)": "Adil", "Pahalı (overpriced)": "Pahalı"}
 
@@ -64,6 +81,7 @@ def tl_short(v):
     if v >= 1e3: return f"{v / 1e3:,.0f} bin TL"
     return f"{v:,.0f} TL"
 
+# Harita içindeki açılır pencere, lejant ve seçili nokta işaretinin stili (harita bir iframe içinde çalışır).
 MAP_CSS = """<style>
 .leaflet-container{font-family:'Outfit',system-ui,sans-serif;background:#EEEAE2}
 .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 14px 34px -12px rgba(20,34,30,.45)}
@@ -84,6 +102,7 @@ MAP_CSS = """<style>
 @keyframes ppPulse{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:0}}
 </style>"""
 
+# Boş web haritası: 3 altlık (açık gri, uydu, OpenStreetMap) arasında seçim yapılabilir; çevrimdışıysa altlık yok.
 def base_map(center=None, zoom=11):
     c = center or st.session_state.pt
     m = folium.Map(location=list(c), zoom_start=zoom, tiles=None, control_scale=True, prefer_canvas=True)
@@ -97,6 +116,7 @@ def base_map(center=None, zoom=11):
     m.get_root().header.add_child(folium.Element(MAP_CSS))
     return m
 
+# Harita içi lejant: renk skalası çubuğu, değer etiketleri ve ilan sınıfı renkleri.
 def _legend(m, title, colors, ticks, dots=True):
     grad = ", ".join(colors)
     tk = "".join(f"<span>{t}</span>" for t in ticks)
@@ -106,6 +126,7 @@ def _legend(m, title, colors, ticks, dots=True):
         f"<div class='pp-legend'><b>{title}</b><div class='bar' style='background:linear-gradient(90deg,{grad})'></div>"
         f"<div class='ticks'>{tk}</div>{dt}</div>"))
 
+# Tahmin rasterinden üretilen PNG'yi doğru koordinatlara (bounds) yerleştirir ve lejantını ekler.
 def add_overlay(m, png, bounds, vmin, vmax, cmap="parsel", caption="Fiyat indeksi (medyan = 100)", name="Fiyat indeksi"):
     uri = "data:image/png;base64," + base64.b64encode(png).decode()
     folium.raster_layers.ImageOverlay(image=uri, bounds=bounds, opacity=1, name="🔥 " + name, zindex=2).add_to(m)
@@ -115,6 +136,7 @@ def add_overlay(m, png, bounds, vmin, vmax, cmap="parsel", caption="Fiyat indeks
         _legend(m, caption, core.CHANGE_COLORS, [f"−{vmax}%", f"−{vmax // 2}%", "0", f"+{vmax // 2}%", f"+{vmax}%"], dots=False)
     m._pp_legend = True
 
+# İlanları değer sınıfı renginde nokta olarak çizer; tıklanınca istenen fiyat, model tahmini ve fark görünür.
 def add_listings(m, df, rank=False):
     fg = folium.FeatureGroup(name="📍 İlanlar (değer sınıfı)")
     for k, r in enumerate(df.itertuples(), 1):
@@ -135,10 +157,13 @@ def add_listings(m, df, rank=False):
             "".join(f"<span><i style='background:{c}'></i>{CLASS_TR[k]}</span>" for k, c in CLASS_COL.items()) + "</div></div>"))
         m._pp_legend = True
 
+# Seçili noktayı yanıp sönen işaretle gösterir.
 def add_pin(m, latlon, tip="Seçili nokta"):
     folium.Marker(list(latlon), tooltip=tip, icon=folium.DivIcon(html="<div class='pp-pin'><span></span></div>",
                                                                   icon_size=(22, 22), icon_anchor=(11, 11))).add_to(m)
 
+# Haritaya katman seçici, tam ekran ve mini harita ekleyip sayfaya basar. returned=['last_clicked'] verilirse
+# kullanıcının tıkladığı koordinat Python'a geri döner; 'haritaya tıkla, tahmini gör' özelliği bu sayede çalışır.
 def show_map(m, height, key, returned=()):
     from folium import plugins
     if ONLINE:
@@ -149,12 +174,14 @@ def show_map(m, height, key, returned=()):
         plugins.MiniMap(toggle_display=True, position="bottomright", width=130, height=110, zoom_level_offset=-5).add_to(m)
     return st_folium(m, height=height, use_container_width=True, returned_objects=list(returned), key=key)
 
+# Haritada yeni bir tıklama varsa seçili noktayı günceller.
 def clicked(out):
     lc = out.get("last_clicked") if out else None
     if lc and lc != st.session_state.last_click_seen:
         st.session_state.last_click_seen = lc
         st.session_state.pt = (lc["lat"], lc["lng"]); st.session_state.picked = None
 
+# Nokta seçmenin 3 yolu: haritaya tıklamak, listeden ilan seçmek ya da koordinatı elle yazmak.
 def point_picker():
     lat, lon = st.session_state.pt
     st.markdown(f"**Seçili nokta / Selected point:** {lat:.5f}, {lon:.5f}")
@@ -170,24 +197,31 @@ def point_picker():
         if st.button("Uygula / Apply"):
             st.session_state.pt = (a, b); st.session_state.picked = None; st.rerun()
 
+# Seçili noktanın 15 özelliğini rasterden okur; nokta raster dışındaysa None döner.
 def point_features():
     lat, lon = st.session_state.pt; f = core.sample_features(lon, lat)
     return f if bool(f["inside"][0]) else None
 
+# Seçili noktada verilen parsel bilgileri için TL/m² tahmini (core.predict_point).
 def predict_at(f, m2, imar, tapu, kimden):
     return core.predict_point(model, meta, f, m2, imar, tapu, kimden)
 
+# %80 olası aralık metni (model hatasının 10. ve 90. yüzdelikleri).
 def range_text(p): return f"{p * Q10:,.0f} – {p * Q90:,.0f} TL/m²"
 
 # ------------------------------------------------------------------ navigation
+# SAYFA MENÜSÜ: yatay 'hap' butonlar (st.radio + CSS). Ana sayfadaki kartlar go() ile menüdeki sayfayı değiştirir.
+# key='nav' sayesinde seçili sayfa session_state'te tutulur.
 PAGES = ["🏠 Ana sayfa", "🗺️ Harita", "⚖️ Adil fiyat", "🔎 İlan arama", "🧭 Filtre", "🧪 Senaryo",
-         "📊 Fiyat indeksi", "⬆️ Veri ve model", "⬇️ İndir", "ℹ️ Hakkında"]
+         "📊 Fiyat indeksi", "⬆️ Veri ve model", "⬇️ İndir", "ℹ️ Hakkında", "💻 Kodlar"]
 st.session_state.setdefault("nav", PAGES[0])
 def go(p): st.session_state.nav = p
 with st.container(key="navbar"):
     page = st.radio("Sayfa / Page", PAGES, horizontal=True, label_visibility="collapsed", key="nav")
 
 # ================================================================== 0. home
+# ANA SAYFA: proje özeti (ilan sayısı, özellik sayısı, R², hücre sayısı), hızlı erişim kartları (butona basınca
+# ilgili sayfaya gider), 'nasıl çalışır' adımları ve ilanların değer sınıfı haritası.
 if page == PAGES[0]:
     pred_h, _ = get_grid(*GRID_KEY)
     ui.hero(len(S), len(core.FEATS), vinfo["cv"]["R2_log"], int(np.isfinite(pred_h).sum()))
@@ -223,6 +257,8 @@ if page == PAGES[0]:
         st.caption("İstenen fiyat, modelin mekânsal çapraz doğrulama tahminiyle karşılaştırıldı (±%15 = adil).")
 
 # ================================================================== 1. map + click prediction
+# HARİTA VE TAHMİN: haritaya tıkla -> sağda o noktanın tahmini TL/m², fiyat indeksi, toplam değer, olası aralık,
+# her imar türü için tahmin ve noktanın 15 özelliği. Bir ilan seçilirse ilanın kendi bilgileri ve model karşılaştırması.
 elif page == PAGES[1]:
     ui.page_header("🗺️", "Harita ve tahmin", "Haritada bir noktaya tıklayın ya da bir ilan seçin: tahmini değer, fiyat indeksi ve ilan detayları sağda görünür.")
     left, right = st.columns([3, 2])
@@ -264,6 +300,8 @@ elif page == PAGES[1]:
                 st.dataframe(pd.DataFrame({"özellik": core.FEATS, "değer": [round(float(f[n][0]), 3) for n in core.FEATS]}), hide_index=True)
 
 # ================================================================== 2. fair price check
+# ADİL FİYAT KONTROLÜ: konum + m² + imar + istenen fiyat girilir, 'Karşılaştır' butonuna basılır.
+# İstenen birim fiyat / model tahmini oranı ±tolerans içindeyse Adil, altındaysa Ucuz, üstündeyse Pahalı.
 elif page == PAGES[2]:
     ui.page_header("⚖️", "Adil fiyat kontrolü", "Konum, alan, imar ve istenen fiyatı girin; model tahminiyle karşılaştırıp ucuz / adil / pahalı olarak etiketleyelim.")
     c1, c2 = st.columns([2, 3])
@@ -280,6 +318,7 @@ elif page == PAGES[2]:
         f = point_features()
         if f is None: st.error("Nokta çalışma alanı dışında.")
         elif st.button("Karşılaştır / Compare", type="primary"):
+            # oran = istenen birim fiyat / tahmin; core.classify oranı sınıfa çevirir.
             p = predict_at(f, m2, imar, tapu, kim); ask = price / m2; ratio = ask / p
             cls = str(core.classify(np.array([ratio]), tol)[0])
             x, y, z = st.columns(3)
@@ -291,6 +330,8 @@ elif page == PAGES[2]:
             st.caption("Model belirsizliği yüksektir (aralığa bakın); karar vermeden önce yerinde inceleme ve uzman görüşü önerilir.")
 
 # ================================================================== 3. search by budget
+# İLAN ARAMA: bütçe, alan aralığı ve imara uyan ilanlar 'istenen / tahmin' oranına göre sıralanır;
+# oranı en düşük 20 ilan (modele göre en avantajlı fiyatlılar) haritada numaralı ve tabloda gösterilir.
 elif page == PAGES[3]:
     ui.page_header("🔎", "İlan arama", "Bütçenize, alan aralığınıza ve imar durumuna uyan ilanlar arasından en iyi değer sunanları bulun.")
     a, b, c = st.columns(3)
@@ -310,6 +351,7 @@ elif page == PAGES[3]:
     else: st.info("Kriterlere uyan ilan yok.")
 
 # ================================================================== 4. filter & visualise
+# FİLTRE: imar durumu ve değer sınıfına göre süzme; harita + sınıf dağılımı + imara göre medyan TL/m² grafikleri.
 elif page == PAGES[4]:
     ui.page_header("🧭", "Filtre ve görselleştirme", "İlanları ve tahminleri imar durumuna ve değer sınıfına göre süzün, haritada ve grafiklerde inceleyin.")
     a, b = st.columns(2)
@@ -327,6 +369,11 @@ elif page == PAGES[4]:
         st.caption("İkinci grafik: imar durumuna göre ortanca TL/m².")
 
 # ================================================================== 5. scenarios
+# SENARYO ANALİZİ (what-if), iki tür:
+#  a) Yeni tesis: seçili noktaya metro/park/okul... eklenir; 3 km'lik pencerede her hücrenin o tesise mesafesi
+#     min(eski mesafe, yeni tesise mesafe) olur; model önce/sonra tahmin eder, fark % olarak haritalanır.
+#  b) İmar değişikliği: seçilen yarıçaptaki hücreler için imar 'mevcut' yerine 'yeni' alınarak tahmin tekrarlanır.
+# Bu bir model simülasyonudur, nedensel etki iddiası değildir.
 elif page == PAGES[5]:
     ui.page_header("🧪", "Senaryo analizi", "Yeni bir metro durağı, park, okul ya da imar değişikliği değeri nasıl etkiler? Noktayı seçin ve çalıştırın.")
     FAC = {"Toplu taşıma durağı / metro istasyonu": "dist_bus_stop", "Park": "dist_park", "Okul": "dist_school",
@@ -351,6 +398,7 @@ elif page == PAGES[5]:
     with c2:
         lat, lon = st.session_state.pt
         if run:
+            # Seçili noktanın çevresinde 100 hücre (≈ 3 km) yarıçaplı pencere alınır; hesap yalnızca burada yapılır (hızlı).
             a, Tm, _ = core.stack(); x0, y0 = core.TO_UTM.transform(lon, lat)
             col0 = int((x0 - Tm.c) / Tm.a); row0 = int((y0 - Tm.f) / Tm.e); R = 100
             r0, r1, c0, c1_ = max(row0 - R, 0), min(row0 + R, a.shape[1]), max(col0 - R, 0), min(col0 + R, a.shape[2])
@@ -364,6 +412,7 @@ elif page == PAGES[5]:
                 ci, cj = min(max(row0 - r0, 0), hh - 1), min(max(col0 - c0, 0), ww - 1)
                 before = core.predict_grid(model, meta, REF, mask, arr=arr)
                 if stype.startswith("🏗️"):
+                    # Yeni tesis: ilgili mesafe bandında her hücre için eski mesafe ile yeni tesise mesafenin küçüğü alınır.
                     k = core.FEATS.index(FAC[kind]); arr2 = arr.copy(); arr2[k] = np.minimum(arr2[k], dist_pt)
                     after = core.predict_grid(model, meta, REF, mask, arr=arr2)
                     zone, label, rng = dist_pt <= 1000, f"Yeni tesis: {kind}", 20
@@ -375,6 +424,7 @@ elif page == PAGES[5]:
                     before = core.predict_grid(model, meta, ref_cur, mask, arr=arr)
                     after_all = core.predict_grid(model, meta, ref_new, mask, arr=arr)
                     after = np.where(zone, after_all, before); label, rng = f"İmar değişikliği: {cur} → {new}", 100
+                # Yüzde değişim haritası: (sonra / önce - 1) × 100.
                 chg = 100 * (after / before - 1)
                 png, bnd = core.overlay_png(chg, Tw, -rng, rng, "parsel_change", 0.8, feather_px=6)
                 m = base_map((lat, lon), 13); add_overlay(m, png, bnd, -rng, rng, "parsel_change", "Tahmini değer değişimi (%)", "Değişim")
@@ -397,6 +447,7 @@ elif page == PAGES[5]:
         else: st.info("Konumu seçin (Harita sayfasında tıklayın, bir ilan seçin ya da koordinat girin) ve senaryoyu çalıştırın.")
 
 # ================================================================== 6. price index map
+# FİYAT İNDEKSİ HARİTASI: 30 m ızgaradaki tüm tahminler indeks olarak (medyan = 100) + özet istatistikler.
 elif page == PAGES[6]:
     ui.page_header("📊", "Fiyat indeksi haritası", "30 m ızgarada tahmini TL/m², indeks olarak (çalışma alanı medyanı = 100). Referans parseli soldaki panelden değiştirin.")
     pred_g, idx_g = get_grid(*GRID_KEY); png, bnd = get_overlay(*GRID_KEY, 40, 250)
@@ -411,6 +462,8 @@ elif page == PAGES[6]:
                f"{config.MASK_RADIUS_M / 1000:.1f} km çevresinde üretilir; 250'nin üzeri tek renkte gösterilir.")
 
 # ================================================================== 7. upload + retrain
+# VERİ YÜKLE VE MODELİ GÜNCELLE: şablon indir -> CSV/GeoJSON yükle -> core.validate_upload ile doğrula ->
+# 'Modeli güncelle' butonu: core.retrain yeni model sürümü eğitir; önce/sonra doğruluk, medyan ve yeni harita gösterilir.
 elif page == PAGES[7]:
     ui.page_header("⬆️", "Veri yükle ve modeli güncelle", "Şablona uygun CSV ya da GeoJSON yükleyin; veriler doğrulanır, model yeniden eğitilir ve önce/sonra doğruluk gösterilir.")
     t1, t2 = st.columns(2)
@@ -432,6 +485,7 @@ elif page == PAGES[7]:
             if st.button("🔁 Modeli güncelle / Retrain", type="primary"):
                 with st.spinner("Özellikler hesaplanıyor, model yeniden eğitiliyor …"):
                     old_pred, old_idx = get_grid(*GRID_KEY)
+                    # Yeni ilanlara özellikler eklenir, model yeniden eğitilir; ardından önbellek temizlenir ve sayfa yeni modelle yenilenir.
                     rows = core.build_rows(ok, int(core.load_listings().id.max()))
                     before, after, newv = core.retrain(rows)
                 st.cache_data.clear(); st.cache_resource.clear()
@@ -461,6 +515,7 @@ elif page == PAGES[7]:
                                for x in core.versions()]), hide_index=True, width="stretch")
 
 # ================================================================== 8. downloads
+# İNDİR: değerleme tablosu (CSV), tahmin ve indeks rasterleri (GeoTIFF, 30 m), ilan katmanı (GeoJSON), model sürümleri (JSON).
 elif page == PAGES[8]:
     ui.page_header("⬇️", "Sonuçları indir", "Değerleme tablosu, GIS katmanı ve 30 m değer haritaları; QGIS/ArcGIS ile açılabilir.")
     pred_g, idx_g = get_grid(*GRID_KEY)
@@ -480,10 +535,11 @@ elif page == PAGES[8]:
     st.caption(f"Referans parsel: {REF_IMAR}, {REF['m2']:,.0f} m², model v{vinfo['version']} ({vinfo['date']}). " + config.DISCLAIMER)
 
 # ================================================================== 9. about
-else:
+# HAKKINDA: veri, özellikler, doğruluk, model karşılaştırma ve ayar tabloları, Moran's I, SHAP, LISA ve Sentinel-2 görselleri.
+elif page == PAGES[9]:
     ui.page_header("ℹ️", "Yöntem ve veri", "Veri, özellikler, model karşılaştırması, mekânsal otokorelasyon ve SHAP açıklamaları.")
     st.markdown(f"""
-- **Veri:** {len(S)} “Satılık Arsa” ilanı, Yunusemre (Manisa); ilan tarihleri 26.11.2026 – 19.12.2026, elle toplandı.
+- **Veri:** {len(S)} “Satılık Arsa” ilanı, Yunusemre (Manisa); ilan tarihleri 26.11.2026 – 19.12.2026; ilanlar 18–19 Aralık 2026'da elle toplandı.
 - **Özellikler (15 uzaktan algılama/GIS + ilan):** Sentinel-2 (NDVI, NDBI, MNDWI), VIIRS gece ışığı, SRTM (yükseklik, eğim), ESA WorldCover, JRC GHSL,
   OpenStreetMap mesafeleri (merkez, ana yol, durak, okul, hastane, park, su) ve ilan bilgileri (m², imar, tapu, kimden). Tüm katmanlar yerelde saklanır; çalışma anında dış API kullanılmaz.
 - **Model:** LightGBM (log birim fiyat), RF ve XGBoost ile karşılaştırıldı; mekânsal blok çapraz doğrulama.
@@ -515,4 +571,10 @@ else:
         st.image(str(core.RESULTS / "sentinel2_study_area.png"), caption="Çalışma alanı: Sentinel-2 RGB görüntüsü (GEE, görüntü tarihi şekil üzerinde)")
     st.caption(config.DISCLAIMER)
 
+# ================================================================== 10. source code (read-only)
+else:
+    # KODLAR: tüm kaynak kod salt okunur gösterilir; soru listesi ve sayfa listesi ilgili dosyaya ve satıra götürür.
+    code_viewer.render()
+
+# Her sayfanın altındaki künye ve veri kaynakları.
 ui.footer()

@@ -1,3 +1,5 @@
+# Web uygulamasının çalışması için gereken Python paketleri (sürümler sabit: her bilgisayarda aynı sonuç).
+# Kurulum: pip install -r requirements.txt
 streamlit==1.68.0
 streamlit-folium==0.28.1
 folium==1.0.0

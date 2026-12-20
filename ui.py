@@ -1,11 +1,16 @@
 """Visual layer of the web GIS: brand, splash animation, header, page headers and styles (CSS only, no extra libraries)."""
+# ui.py — GÖRSEL KATMAN (yalnızca görünüm; hesap yok)
+# Açılış animasyonu, her sayfadaki başlık (proje adı, üyeler, danışman, uyarı), sayfa başlıkları, ana sayfa kahraman alanı
+# ve tüm CSS stilleri (yazı tipi, renkler, buton animasyonları, menü) burada. Ek kütüphane kullanılmaz; sadece CSS + SVG.
 import streamlit as st
 import config
 
+# Marka adı, slogan ve tek vurgu rengi (toprak yeşili).
 BRAND = "ParselPusula"
 TAGLINE = "Arsanın değerini haritada okuyun"
 ACCENT = "#1F6F5C"
 
+# Pusula logosu (SVG): halkalar çizilerek, ibre dönerek animasyonla gelir.
 COMPASS_SVG = """
 <svg class="pp-compass" viewBox="0 0 120 120" aria-hidden="true">
   <circle class="pp-ring" cx="60" cy="60" r="52"/>
@@ -21,6 +26,8 @@ COMPASS_SVG = """
   </g>
 </svg>"""
 
+# Tüm sayfa stili. Bölümler: değişkenler (renkler), açılış animasyonu, başlık, sayfa menüsü (radyo butonları 'hap'
+# görünümüne çevrilir), içerik giriş animasyonu, butonlar (üzerine gelince yükselir, basınca küçülür), kartlar, kenar çubuğu, ana sayfa.
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap');
@@ -209,10 +216,12 @@ iframe[title="streamlit_folium.st_folium"]{ box-shadow:var(--pp-shadow); border:
 """.replace("%(accent)s", ACCENT)
 
 
+# CSS'i sayfaya ekler.
 def inject_css():
     st.markdown(CSS, unsafe_allow_html=True)
 
 
+# Açılış animasyonu; session_state sayesinde oturum başına yalnızca bir kez gösterilir.
 def splash():
     """Opening animation, shown once per browser session."""
     if st.session_state.get("_splash_done"):
@@ -230,6 +239,7 @@ def splash():
 </div>""", unsafe_allow_html=True)
 
 
+# Her sayfadaki başlık: proje adı, grup üyeleri ve numaraları, danışman, ders ve yasal uyarı.
 def header():
     """Project title, all group members and the supervisor: shown on every page (assignment requirement)."""
     people = " · ".join(m.split(" (")[0] for m in config.MEMBERS)
@@ -250,15 +260,18 @@ def header():
 """, unsafe_allow_html=True)
 
 
+# Kenar çubuğundaki küçük logo.
 def sidebar_brand():
     st.markdown(f'<div class="pp-side-brand">{COMPASS_SVG}<span>ParselPusula</span></div>', unsafe_allow_html=True)
 
 
+# Her sayfanın simgeli başlığı ve kısa açıklaması.
 def page_header(icon, title, desc):
     st.markdown(f'<div class="pp-page"><div class="pp-page-ic">{icon}</div><div><h2>{title}</h2><p>{desc}</p></div></div>',
                 unsafe_allow_html=True)
 
 
+# Ana sayfadaki büyük tanıtım alanı ve 4 özet sayı.
 def hero(n_listings, n_feats, r2_log, n_cells):
     st.markdown(f"""
 <section class="pp-hero">
@@ -276,6 +289,7 @@ def hero(n_listings, n_feats, r2_log, n_cells):
 </section>""", unsafe_allow_html=True)
 
 
+# Sayfa altı: künye ve veri kaynakları.
 def footer():
     st.markdown(f'<div class="pp-foot"><span>© 2026 {BRAND} · {config.COURSE}</span>'
                 f'<span>Veri: elle toplanan ilanlar · Copernicus Sentinel-2 · NOAA VIIRS · NASA SRTM · ESA WorldCover · JRC GHSL · © OpenStreetMap</span></div>',

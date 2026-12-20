@@ -4,6 +4,10 @@
 // points (public coordinates only) are embedded below.
 // Group: Alperen Korkut, Muhittin Cantürk, Serra Özturhan · Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
 
+// TÜRKÇE AÇIKLAMA: Bu betik rapordaki 'çalışma alanı' şeklini üretir. Google Earth Engine Code Editor'e yapıştırılıp
+// Run'a basılır. Son 90 günün bulutsuz Sentinel-2 görüntülerinden en az bulutlu TEK tarih seçilir, o tarihin
+// görüntüsü haritaya konur ve tarih haritanın köşesine yazılır (ödev şartı: görüntü tarihi belirtilmeli).
+// Aşağıdaki DATA: 305 ilanın yalnızca herkese açık koordinatları ve birim fiyatı (asset yüklemeye gerek kalmasın diye).
 var DATA = [
   [27.261364, 38.735422, 2518],
   [27.184219, 38.768938, 2632],
@@ -311,12 +315,14 @@ var DATA = [
   [27.257069, 38.799075, 690],
   [27.254267, 38.762975, 4613]
 ];
+// Noktaları GEE nesnesine çevir; çalışma alanı = noktaların sınırlayıcı kutusu + 3 km.
 var pts = ee.FeatureCollection(DATA.map(function (d) {
   return ee.Feature(ee.Geometry.Point([d[0], d[1]]), {unit_tl_m2: d[2]});
 }));
 var aoi = pts.geometry().bounds().buffer(3000).bounds();
 
 // 1) Recent, nearly cloud-free Sentinel-2 L2A images over the study area (last 90 days)
+// Son 90 gün, bulut oranı %20'nin altındaki Sentinel-2 L2A görüntüleri; her görüntüye çekim günü eklenir.
 var end = ee.Date(Date.now());
 var col = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
   .filterBounds(aoi).filterDate(end.advance(-90, 'day'), end)
@@ -324,6 +330,7 @@ var col = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
   .map(function (img) { return img.set('day', img.date().format('YYYY-MM-dd')); });
 
 // 2) Pick the single acquisition date with the lowest mean cloud cover, mosaic only the tiles of THAT date
+// Her gün için ortalama bulut oranı hesaplanır, en düşük olan gün seçilir ve yalnızca o günün karoları birleştirilir.
 var days = ee.List(col.aggregate_array('day')).distinct();
 var scored = ee.FeatureCollection(days.map(function (d) {
   var c = col.filter(ee.Filter.eq('day', d));
@@ -336,6 +343,7 @@ print('Candidate dates (cloud %):', scored);
 print('Selected Sentinel-2 image date:', best);
 
 // 3) Map
+// Harita: gerçek renk (B4-B3-B2) görüntü, çalışma alanı sınırı (sarı) ve ilan noktaları (kırmızı).
 Map.centerObject(aoi, 11);
 Map.setOptions('SATELLITE');
 Map.addLayer(img, {bands: ['B4', 'B3', 'B2'], min: 0, max: 2500, gamma: 1.2}, 'Sentinel-2 RGB (B4-B3-B2)');
@@ -343,6 +351,7 @@ Map.addLayer(ee.Image().paint(ee.FeatureCollection([ee.Feature(aoi)]), 0, 2), {p
 Map.addLayer(pts.style({color: 'red', pointSize: 3, width: 1}), {}, 'Land listings (n = 305)');
 
 // 4) Date annotation on the map
+// Görüntü tarihini haritanın sol altına yazan panel.
 var panel = ui.Panel({style: {position: 'bottom-left', padding: '8px 12px'}});
 panel.add(ui.Label('Study area: Yunusemre, Manisa (Türkiye)', {fontWeight: 'bold', fontSize: '14px'}));
 panel.add(ui.Label('Sentinel-2 L2A true colour (B4, B3, B2), 10 m', {fontSize: '12px'}));

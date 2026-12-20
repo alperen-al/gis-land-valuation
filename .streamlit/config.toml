@@ -1,3 +1,4 @@
+# Streamlit tema ayarları: açık tema, toprak yeşili vurgu rengi, sade araç çubuğu.
 [theme]
 base = "light"
 primaryColor = "#1F6F5C"
