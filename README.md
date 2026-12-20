@@ -81,7 +81,7 @@ Cloud'da yayına alma, Zenodo DOI ve rapor**; bunları grup üyelerinin kendi he
 > Results are guidance only and are not an official appraisal by a licensed valuation expert.
 
 ## Summary
-Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually** (ad dates 26 Nov – 19 Dec 2026)
+Study area: **Yunusemre, Manisa (Türkiye)**. **305** "Satılık Arsa" listings were collected **manually on 18–19 December 2026** (ad dates 26 Nov – 19 Dec 2026)
 and combined with **15 remote-sensing / GIS features** (Sentinel-2 NDVI/NDBI/MNDWI, VIIRS night lights, SRTM elevation/slope,
 ESA WorldCover built-up share, JRC GHSL built-up change, 7 OpenStreetMap distances) plus ad details (m², imar, tapu, kimden).
 Random Forest, XGBoost and LightGBM were tuned and compared with nested **spatial block cross-validation**; the best model
@@ -106,10 +106,11 @@ Random Forest, XGBoost and LightGBM were tuned and compared with nested **spatia
 * Most important features (mean |SHAP|): parcel area, distance to public transport, imar = Tarla, distance to city centre, night lights.
 
 ## Web GIS (decision support system)
-Nine pages, each showing the project title, group members, supervisor and the "guidance only" disclaimer:
+Eleven pages (app name: **ParselPusula**), each showing the project title, group members, supervisor and the "guidance only" disclaimer:
 
 | Page | What it does |
 |---|---|
+| 🏠 Ana sayfa | Project summary, quick-start buttons to every module, listing map by value class |
 | 🗺️ Harita ve tahmin | Click anywhere (or select a listing) → predicted TL/m², price index, 80 % range, listing details, value by zoning |
 | ⚖️ Adil fiyat kontrolü | Enter/select location, m², imar, asking price → **underpriced / fair / overpriced** (±15 %, adjustable) |
 | 🔎 İlan arama | Budget, area (m²) and imar filters → best-value listings ranked on the map |
@@ -119,6 +120,7 @@ Nine pages, each showing the project title, group members, supervisor and the "g
 | ⬆️ Veri yükle ve modeli güncelle | CSV/GeoJSON upload with templates, column/coordinate/range validation, retraining, accuracy **before/after**, model version & date, updated map |
 | ⬇️ İndir | Valuation table (CSV, GeoJSON), value and index maps (GeoTIFF), model versions |
 | ℹ️ Hakkında | Method, model comparison, tuning, Moran/LISA, SHAP, Sentinel-2 figure |
+| 💻 Kodlar | Read-only source code browser: likely questions A–Z with answers that open the code at the right lines, page-by-page code, all files |
 
 **Standalone backend:** the model, data and all processing (upload, retraining, prediction, map generation) run in this Python app.
 All feature layers are stored locally (`data/features_stack.tif`, 15 bands, 30 m, EPSG:32635), so features are computed locally for any
@@ -128,6 +130,7 @@ location. No Google Earth Engine, Google Maps or other external API is called at
 ## Repository layout
 ```
 app.py                  Streamlit web GIS (decision support system)
+ui.py, code_viewer.py   look & feel (splash, header, styles) and the read-only code browser tab
 core.py, config.py      standalone backend (features, model, grid prediction, upload validation, retraining) and project identity
 build_backend.py        builds data/features_stack.tif (15 bands, 30 m) from the GEE export + OSM layers
 train_models.py         Moran's I / LISA, nested spatial block CV, tuning, SHAP (python train_models.py moran | cv rf|xgb|lgbm | final)
@@ -135,8 +138,9 @@ init_models.py          registers model v1 and scores listings (out-of-fold)
 make_value_map.py       30 m land value and price index maps (results/)
 gee/                    Google Earth Engine scripts: 00 study-area Sentinel-2 figure (self-contained), 01 view, 02 feature extraction + GeoTIFF export
 scripts/osm_download.py OSM download (run once with internet access)
-data/                   features_stack.tif, listings.csv + regression_dataset_public.csv (public variables only),
-                        value_points.gpkg / value_points.shp (listing points, public attributes), raw/osm_layers.gpkg
+data/                   features_stack.tif; value_points.gpkg / .shp / .geojson / .csv (listing points, public attributes);
+                        regression_dataset.csv (required format; `id` instead of İlan No), regression_dataset_public.csv and
+                        listings.csv (same rows, used by the scripts / app); raw/osm_layers.gpkg
 data_dictionary.md      name, unit and source of every column
 models/                 versioned models (model_v*.joblib, versions.json)
 results/                model comparison, tuning, CV folds, Moran/LISA, SHAP plots, value map GeoTIFFs, Sentinel-2 figure
